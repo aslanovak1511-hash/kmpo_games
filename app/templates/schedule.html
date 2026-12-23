@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Расписание — {{ app_name }}{% endblock %}
+{% block page_class %}page--narrow{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Блок 2</p>
+            <h1>Расписание мероприятия</h1>
+        </div>
+    </div>
+    <p class="lead">Актуальная программа дня. Если расписание обновится — просто обновите страницу.</p>
+
+    {% if schedule_image %}
+    <div class="card center">
+        <img class="schedule-frame" src="{{ schedule_image.image_url }}"
+             alt="Расписание мероприятия «{{ schedule_image.original_name }}»"
+             loading="lazy" decoding="async">
+        <div class="btn-row" style="justify-content:center; margin-top:18px">
+            <a class="btn" href="/api/schedule/download">Скачать</a>
+            <a class="btn btn--ghost" href="{{ schedule_image.image_url }}" target="_blank" rel="noopener">Открыть в полном размере</a>
+        </div>
+        <p class="code-hint" style="margin-top:12px">Обновлено: {{ schedule_image.uploaded_at_local }}</p>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>Расписание ещё не опубликовано</h3>
+        <p>Администратор скоро загрузит программу дня. Загляните позже или спросите на информационной стойке.</p>
+        <div class="btn-row" style="justify-content:center">
+            <a class="btn btn--ghost" href="/">На главную</a>
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

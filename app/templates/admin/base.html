@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}{% block admin_title %}Админка{% endblock %} — {{ app_name }}{% endblock %}
+{% block page_class %}page--wide{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+    <nav class="admin-sidebar" aria-label="Админ-навигация">
+        {% if is_admin %}
+        <a href="/admin" class="{% if active_nav == 'dashboard' %}is-active{% endif %}">Дашборд</a>
+        <a href="/admin/sessions" class="{% if active_nav == 'sessions' %}is-active{% endif %}">Сессии</a>
+        <a href="/admin/participants" class="{% if active_nav == 'participants' %}is-active{% endif %}">Участники</a>
+        <a href="/admin/programs" class="{% if active_nav == 'programs' %}is-active{% endif %}">Программы</a>
+        {% endif %}
+        <a href="/admin/station-codes" class="{% if active_nav == 'station-codes' %}is-active{% endif %}">Коды станций</a>
+        {% if is_admin %}
+        <a href="/admin/schedule" class="{% if active_nav == 'schedule' %}is-active{% endif %}">Расписание</a>
+        {% endif %}
+        <a href="/" style="margin-top:8px">На сайт</a>
+    </nav>
+    <div class="admin-content">
+        {% block admin_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/admin.js" defer></script>
+{% endblock %}

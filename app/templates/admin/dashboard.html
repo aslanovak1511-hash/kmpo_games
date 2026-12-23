@@ -1,0 +1,142 @@
+{% extends "admin/base.html" %}
+
+{% block admin_title %}Дашборд{% endblock %}
+
+{% block admin_content %}
+<div class="admin-title">
+    <div>
+        <p class="eyebrow">Админка</p>
+        <h1>Дашборд</h1>
+        <p class="muted">Только обезличенные метрики: коды, визиты и события.</p>
+    </div>
+    {% if sessions %}
+    <form method="get" action="/admin" class="cluster">
+        <div class="field" style="margin:0; min-width:220px">
+            <label for="dashboard-session">Сессия</label>
+            <select id="dashboard-session" name="session_id" onchange="this.form.submit()">
+                {% for item in sessions %}
+                <option value="{{ item.id }}" {% if selected_session_id == item.id %}selected{% endif %}>
+                    {{ item.event_date.strftime('%d.%m.%Y') }} · {{ item.session_code }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+    </form>
+    {% endif %}
+</div>
+
+{% if not dashboard %}
+<div class="empty-state">
+    <h3>Сессий пока нет</h3>
+    <p>Создайте сессию мероприятия, чтобы начать принимать участников.</p>
+    <a class="btn" href="/admin/sessions">Создать сессию</a>
+</div>
+{% else %}
+<div class="stat-grid">
+    <div class="stat">
+        <span class="stat__value">{{ dashboard.registered }}</span>
+        <span class="stat__label">Зарегистрировано</span>
+    </div>
+    <div class="stat">
+        <span class="stat__value">{{ dashboard.started }}</span>
+        <span class="stat__label">Начали маршрут</span>
+    </div>
+    <div class="stat">
+        <span class="stat__value">{{ dashboard.all_done }}</span>
+        <span class="stat__label">Прошли 5/5</span>
+    </div>
+    <div class="stat">
+        <span class="stat__value">{{ dashboard.conversion }}%</span>
+        <span class="stat__label">Конверсия</span>
+    </div>
+</div>
+
+<div class="grid grid--2 section">
+    <section class="card">
+        <p class="eyebrow">Воронка</p>
+        <h2 style="font-size:1.3rem">Reached 1–5</h2>
+        <div class="funnel">
+            {% for key, label in [('reached_1','≥ 1 станции'), ('reached_2','≥ 2 станций'), ('reached_3','≥ 3 станций'), ('reached_4','≥ 4 станций'), ('reached_5','5 из 5')] %}
+            {% set value = dashboard.funnel[key] %}
+            {% set width = (value / dashboard.registered * 100) if dashboard.registered else 0 %}
+            <div class="funnel-row">
+                <span>{{ label }}</span>
+                <div class="funnel-row__bar"><span style="width: {{ '%.1f' | format(width) }}%"></span></div>
+                <strong>{{ value }}</strong>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="card">
+        <p class="eyebrow">Сессия</p>
+        <h2 style="font-size:1.3rem">{{ dashboard.session.event_date.strftime('%d.%m.%Y') }}</h2>
+        <p class="muted">Код для входа: <code>{{ dashboard.session.session_code }}</code></p>
+        <p class="muted" style="font-size:.85rem">
+            {{ format_local(dashboard.session.starts_at) }} — {{ format_local(dashboard.session.ends_at) }}
+        </p>
+        <div class="btn-row">
+            <a class="btn btn--sm" href="/api/admin/export?session_id={{ dashboard.session.id }}">Выгрузить Excel</a>
+            <button class="btn btn--sm btn--ghost" type="button" data-session-cleanup="{{ dashboard.session.id }}">Очистить сессию</button>
+            <button class="btn btn--sm btn--ghost" type="button" data-session-delete="{{ dashboard.session.id }}">Удалить сессию</button>
+        </div>
+        <p class="form-help" style="margin-top:10px">«Очистить» архивирует участников с &lt; 5 станций. Участники 5/5 сохраняются.</p>
+    </section>
+</div>
+
+<section class="section">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Станции</p>
+            <h2>Погашения по станциям</h2>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>ID</th><th>Станция</th><th>Тип</th><th>Погашено</th></tr>
+            </thead>
+            <tbody>
+                {% for station in dashboard.stations %}
+                <tr>
+                    <td>{{ station.station_id }}</td>
+                    <td>{{ station.station_name }}</td>
+                    <td>{% if station.kind == 'qr' %}QR{% else %}Клик{% endif %}</td>
+                    <td><strong>{{ station.redeemed_count }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Все сессии</p>
+            <h2>История мероприятий</h2>
+        </div>
+        <a class="btn btn--sm btn--ghost" href="/admin/sessions">Управление сессиями</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Дата</th><th>Код</th><th>Registered</th><th>Started</th><th>All done</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for item in sessions %}
+                <tr>
+                    <td>{{ item.event_date.strftime('%d.%m.%Y') }}</td>
+                    <td><code>{{ item.session_code }}</code></td>
+                    <td>{{ item.registered }}</td>
+                    <td>{{ item.started }}</td>
+                    <td>{{ item.all_done }}</td>
+                    <td><a href="/admin?session_id={{ item.id }}">Открыть</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

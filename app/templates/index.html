@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Добро пожаловать — {{ app_name }}{% endblock %}
+{% block body_class %}page-home{% endblock %}
+{% block page_class %}page--home{% endblock %}
+
+{% block content %}
+<section class="hero" id="home-hero">
+    <img class="hero__logo" src="/static/brand/logo-mark.png" alt="Логотип колледжа" width="150" height="150">
+    <p class="eyebrow" style="color: rgba(255,255,255,.72)">День открытых дверей</p>
+    <h1 class="hero__title">Добро пожаловать в Колледж Президентской академии!</h1>
+    <p class="hero__subtitle">Собирай коды, проходи станции и выигрывай мерч. Три направления — один подход.</p>
+
+    <img class="hero__mascot" src="/static/brand/mascot.png" alt="Маскот колледжа — лев в очках" width="230" height="223">
+
+    <div id="continue-block" class="hero__continue" hidden>
+        <a class="btn btn--light btn--block" href="/route">Продолжить маршрут</a>
+    </div>
+
+    <div class="hero__actions">
+        <button class="btn btn--light btn--block" id="start-route" type="button">Начать маршрут</button>
+        <button class="btn btn--ghost btn--block" id="open-restore" type="button">У меня уже есть код</button>
+    </div>
+    <p class="hero__note">Без имени, телефона и почты — только код участника.</p>
+</section>
+
+<section class="home-section">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Программа</p>
+            <h2>Три направления — один подход</h2>
+        </div>
+        <a class="btn btn--ghost btn--sm" href="/block1">Все программы</a>
+    </div>
+    <p class="lead">Управление, ответственность, системное мышление. Загляните в направления и выберите своё.</p>
+    <div class="grid grid--3">
+        {% for direction in directions %}
+        <a class="direction-preview" href="/block1#{{ direction.code }}">
+            <span class="eyebrow">Направление</span>
+            <strong>{{ direction.title }}</strong>
+            <span class="muted">{{ direction.description }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="home-section">
+    <div class="card card--accent">
+        <p class="eyebrow">Как это работает</p>
+        <h2>5 станций — и мерч ваш</h2>
+        <p class="muted">Официальная часть, два мастер-класса, сообщество ВК и канал MAX. Код станции действует 30 минут — приходи вовремя.</p>
+        <div class="btn-row">
+            <a class="btn btn--light" href="/schedule">Смотреть расписание</a>
+            <a class="btn btn--ghost" style="color:#fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55)" href="/block1">Выбрать направление</a>
+        </div>
+    </div>
+</section>
+
+<!-- Модалка входа по коду сессии -->
+<div class="modal" id="session-modal" hidden role="dialog" aria-modal="true" aria-labelledby="session-modal-title">
+    <div class="modal-card">
+        <button class="modal-close" type="button" data-close-modal aria-label="Закрыть">×</button>
+        <p class="eyebrow">Старт маршрута</p>
+        <h2 id="session-modal-title">Введите код мероприятия</h2>
+        <p class="muted">Код из 6 символов указан на входе и на общем QR-коде. Он привяжет ваш прогресс к сегодняшней сессии.</p>
+        <form id="session-form" novalidate>
+            <div class="field field--code">
+                <label for="session-code">Код мероприятия</label>
+                <input id="session-code" name="session_code" type="text" inputmode="text"
+                       autocomplete="off" autocapitalize="characters" spellcheck="false"
+                       maxlength="6" placeholder="ABC234" value="{{ session_code }}" required>
+            </div>
+            <p class="form-error" id="session-error" role="alert"></p>
+            <button class="btn btn--primary btn--block" id="session-submit" type="submit">Начать маршрут</button>
+        </form>
+        <p class="code-hint">Код состоит из 6 символов без I, O, 0 и 1.</p>
+    </div>
+</div>
+
+<!-- Модалка восстановления -->
+<div class="modal" id="restore-modal" hidden role="dialog" aria-modal="true" aria-labelledby="restore-modal-title">
+    <div class="modal-card">
+        <button class="modal-close" type="button" data-close-modal aria-label="Закрыть">×</button>
+        <p class="eyebrow">Другое устройство</p>
+        <h2 id="restore-modal-title">У меня уже есть код</h2>
+        <p class="muted">Введите код участника из 6 символов — мы восстановим прогресс на этом устройстве.</p>
+        <form id="restore-form" novalidate>
+            <div class="field field--code">
+                <label for="ticket-code-input">Код участника</label>
+                <input id="ticket-code-input" name="ticket_code" type="text" inputmode="text"
+                       autocomplete="off" autocapitalize="characters" spellcheck="false"
+                       maxlength="6" placeholder="ABC234" value="{{ prefilled_ticket }}" required>
+            </div>
+            <p class="form-error" id="restore-error" role="alert"></p>
+            <button class="btn btn--primary btn--block" id="restore-submit" type="submit">Восстановить маршрут</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.DOD_HOME = {
+        sessionCode: {{ session_code | tojson }},
+        prefilledTicket: {{ prefilled_ticket | tojson }},
+        openRestore: {{ open_restore | tojson }}
+    };
+</script>
+{% endblock %}

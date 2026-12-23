@@ -1,0 +1,109 @@
+{% extends "admin/base.html" %}
+
+{% block admin_title %}Участники{% endblock %}
+
+{% block admin_content %}
+<div class="admin-title">
+    <div>
+        <p class="eyebrow">Админка</p>
+        <h1>Участники</h1>
+        <p class="muted">Только коды, прогресс и временные метки. Персональных данных нет.</p>
+    </div>
+    {% if session %}
+    <a class="btn btn--sm" href="/api/admin/export?session_id={{ session.id }}">Выгрузить Excel</a>
+    {% endif %}
+</div>
+
+{% if sessions %}
+<form method="get" action="/admin/participants" class="toolbar">
+    <div class="field">
+        <label for="participants-session">Сессия</label>
+        <select id="participants-session" name="session_id">
+            {% for item in sessions %}
+            <option value="{{ item.id }}" {% if session and session.id == item.id %}selected{% endif %}>
+                {{ item.event_date.strftime('%d.%m.%Y') }} · {{ item.session_code }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label for="participants-q">Поиск по коду</label>
+        <input id="participants-q" name="q" type="text" maxlength="6" value="{{ query }}" placeholder="ABC234">
+    </div>
+    <button class="btn btn--sm" type="submit">Показать</button>
+</form>
+{% endif %}
+
+{% if not session %}
+<div class="empty-state">
+    <h3>Выберите сессию</h3>
+    <p>Сначала создайте сессию мероприятия.</p>
+    <a class="btn" href="/admin/sessions">Сессии</a>
+</div>
+{% elif not participants or not participants["items"] %}
+<div class="empty-state">
+    <h3>Участников пока нет</h3>
+    <p>Участники появляются после нажатия «Начать маршрут» или импорта кодов.</p>
+    <form method="post" action="/api/admin/participants/import?session_id={{ session.id }}"
+          enctype="multipart/form-data" class="cluster" style="justify-content:center"
+          data-import-form>
+        <label class="btn btn--ghost btn--sm" for="import-file">Импорт Excel</label>
+        <input id="import-file" name="file" type="file" accept=".xlsx,.xlsm" hidden required>
+        <button class="btn btn--sm" type="submit">Загрузить</button>
+    </form>
+    <p class="form-help">Только колонка ticket_code. Остальные колонки игнорируются.</p>
+</div>
+{% else %}
+<div class="card section">
+    <div class="cluster">
+        <p class="muted" style="margin:0">Найдено: <strong>{{ participants.total }}</strong> (показано до {{ participants.limit }})</p>
+        <span class="spacer"></span>
+        <form method="post" action="/api/admin/participants/import?session_id={{ session.id }}"
+              enctype="multipart/form-data" class="cluster" data-import-form>
+            <input id="import-file" name="file" type="file" accept=".xlsx,.xlsm" hidden required>
+            <label class="btn btn--sm btn--ghost" for="import-file">Импорт Excel</label>
+            <button class="btn btn--sm" type="submit">Загрузить</button>
+        </form>
+    </div>
+</div>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr><th>Код</th><th>Создан</th><th>Последний визит</th><th>Станций</th><th>Статус</th><th>Сброс</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for item in participants["items"] %}
+            <tr>
+                <td><code>{{ item.ticket_code }}</code></td>
+                <td>{{ format_local(item.created_at) }}</td>
+                <td>{{ format_local(item.last_seen_at) }}</td>
+                <td>{{ item.stations_passed }} / 5</td>
+                <td>
+                    {% if item.all_done %}
+                    <span class="badge badge--active">5/5</span>
+                    {% elif item.archived_at %}
+                    <span class="badge badge--muted">Архив</span>
+                    {% else %}
+                    <span class="badge badge--muted">В процессе</span>
+                    {% endif %}
+                </td>
+                <td>{{ format_local(item.reset_at) if item.reset_at else '—' }}</td>
+                <td>
+                    <div class="cluster">
+                        <button class="btn btn--sm btn--ghost" type="button"
+                                data-participant-reset="{{ item.id }}"
+                                data-ticket="{{ item.ticket_code }}">Сбросить прогресс</button>
+                        {% if item.archived_at %}
+                        <button class="btn btn--sm btn--danger" type="button"
+                                data-participant-delete="{{ item.id }}">Удалить</button>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

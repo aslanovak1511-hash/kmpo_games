@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light">
+    <title>Засчитываем станцию — День открытых дверей</title>
+    <link rel="stylesheet" href="/static/css/brand.css">
+    <style>
+        :root {
+            --brand-primary: #004C79;
+            --brand-secondary: #002B5B;
+            --brand-accent: #C81240;
+            --brand-bg: #F2F5FA;
+            --brand-text: #13233F;
+            --brand-muted: #5D6B80;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        html,
+        body {
+            margin: 0;
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: grid;
+            place-items: center;
+            padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+            color: var(--brand-text);
+            background:
+                radial-gradient(circle at 20% 0%, rgba(0, 76, 121, .14), transparent 40%),
+                radial-gradient(circle at 100% 100%, rgba(200, 18, 64, .10), transparent 42%),
+                var(--brand-bg);
+            font-family: var(--font-main, "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif);
+            line-height: 1.45;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 420px;
+            padding: 32px 24px 24px;
+            border-radius: 28px;
+            background: #fff;
+            box-shadow: 0 24px 60px rgba(0, 43, 91, .16);
+            text-align: center;
+        }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            color: var(--brand-primary);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: clamp(25px, 7vw, 34px);
+            line-height: 1.12;
+            color: var(--brand-secondary);
+        }
+
+        .muted {
+            margin: 0 auto 22px;
+            max-width: 34ch;
+            color: var(--brand-muted);
+            font-size: 15px;
+        }
+
+        .icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 18px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: #fff;
+            background: var(--brand-accent);
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 22px;
+            border-radius: 50%;
+            border: 4px solid rgba(0, 76, 121, .15);
+            border-top-color: var(--brand-primary);
+            animation: spin .8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .actions {
+            display: grid;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 14px;
+            background: var(--brand-primary);
+            color: #fff;
+            font: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn:disabled {
+            opacity: .65;
+            cursor: default;
+        }
+
+        .btn--ghost {
+            background: transparent;
+            color: var(--brand-primary);
+            box-shadow: inset 0 0 0 1.5px rgba(0, 76, 121, .35);
+        }
+
+        form {
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--brand-text);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        input {
+            width: 100%;
+            min-height: 50px;
+            padding: 12px 14px;
+            border: 1.5px solid rgba(0, 76, 121, .28);
+            border-radius: 14px;
+            background: #fff;
+            color: var(--brand-secondary);
+            font: inherit;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: .18em;
+            text-align: center;
+            text-transform: uppercase;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(0, 76, 121, .12);
+        }
+
+        .form-error {
+            min-height: 20px;
+            margin: 8px 0 12px;
+            color: var(--brand-accent);
+            font-size: 13px;
+            line-height: 1.35;
+            text-align: center;
+        }
+
+        .help {
+            margin: 20px 0 0;
+            font-size: 13px;
+        }
+
+        .help a {
+            color: var(--brand-muted);
+        }
+
+        noscript p {
+            margin: 0;
+            color: var(--brand-accent);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+<main class="card">
+    {% if error_code %}
+        <div class="icon" aria-hidden="true">!</div>
+        <p class="eyebrow">QR-код станции</p>
+        <h1>{{ error_title }}</h1>
+        <p class="muted">{{ error_message }}</p>
+        <div class="actions">
+            <a class="btn" href="/route">К маршруту</a>
+            <a class="btn btn--ghost" href="/">На главную</a>
+        </div>
+    {% else %}
+        <section id="processing">
+            <div class="spinner" aria-hidden="true"></div>
+            <p class="eyebrow">Станция</p>
+            <h1>{{ station_name }}</h1>
+            <p class="muted" id="status" role="status" aria-live="polite">Засчитываем станцию…</p>
+        </section>
+
+        <form id="session-form" hidden novalidate>
+            <p class="eyebrow">Нужен код мероприятия</p>
+            <h1>Введите код со входа</h1>
+            <p class="muted">Он состоит из 6 символов и указан на QR-коде или экране у входа.</p>
+            <label for="session-code">Код мероприятия</label>
+            <input id="session-code" name="session_code" inputmode="text" autocomplete="off"
+                   autocapitalize="characters" spellcheck="false" maxlength="6"
+                   placeholder="ABC234" aria-describedby="form-error">
+            <p class="form-error" id="form-error" role="alert"></p>
+            <button class="btn" id="session-submit" type="submit">Продолжить</button>
+        </form>
+
+        <section id="failure" hidden>
+            <div class="icon" aria-hidden="true">!</div>
+            <h1>Не получилось</h1>
+            <p class="muted" id="failure-text" role="alert"></p>
+            <div class="actions">
+                <button class="btn" id="retry" type="button">Попробовать снова</button>
+                <a class="btn btn--ghost" href="/route">К маршруту</a>
+            </div>
+        </section>
+
+        <p class="help">
+            <a href="/?restore=1">У меня уже есть код участника</a>
+        </p>
+
+        <noscript>
+            <p>Для засчитывания станции нужен JavaScript. Включите его или покажите QR преподавателю.</p>
+        </noscript>
+    {% endif %}
+</main>
+
+{% if not error_code %}
+<script>
+    window.DOD_STATION = {
+        code: {{ station_code | tojson }},
+        stationName: {{ station_name | tojson }},
+        expiresAt: {{ expires_at | tojson }},
+        sessionCode: {{ session_code | tojson }},
+        activeSessionCode: {{ active_session_code | tojson }}
+    };
+</script>
+<script>
+(() => {
+    "use strict";
+
+    const station = window.DOD_STATION;
+    const KEYS = {
+        participant: "dod_participant_id",
+        ticket: "dod_ticket_code",
+        session: "dod_session_code"
+    };
+    const CODE_PATTERN = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
+
+    const processing = document.getElementById("processing");
+    const statusLine = document.getElementById("status");
+    const form = document.getElementById("session-form");
+    const sessionInput = document.getElementById("session-code");
+    const formError = document.getElementById("form-error");
+    const submitButton = document.getElementById("session-submit");
+    const failure = document.getElementById("failure");
+    const failureText = document.getElementById("failure-text");
+    const retryButton = document.getElementById("retry");
+
+    let busy = false;
+
+    function storageGet(key) {
+        try {
+            return localStorage.getItem(key);
+        } catch (_error) {
+            return null;
+        }
+    }
+
+    function storageSet(key, value) {
+        try {
+            localStorage.setItem(key, value);
+        } catch (_error) {
+            // В приватном режиме localStorage может быть недоступен.
+        }
+    }
+
+    function storageRemove(key) {
+        try {
+            localStorage.removeItem(key);
+        } catch (_error) {
+            // ignore
+        }
+    }
+
+    function setFlash(type, message) {
+        try {
+            sessionStorage.setItem("dod_flash", JSON.stringify({ type: type, message: message }));
+        } catch (_error) {
+            // ignore
+        }
+    }
+
+    function showProcessing(message) {
+        form.hidden = true;
+        failure.hidden = true;
+        processing.hidden = false;
+        statusLine.textContent = message;
+    }
+
+    function showForm(message) {
+        processing.hidden = true;
+        failure.hidden = true;
+        form.hidden = false;
+        formError.textContent = message || "";
+        if (submitButton) {
+            submitButton.disabled = false;
+        }
+        window.setTimeout(() => sessionInput.focus(), 30);
+    }
+
+    function showFailure(message) {
+        processing.hidden = true;
+        form.hidden = true;
+        failure.hidden = false;
+        failureText.textContent = message || "Сервер временно недоступен. Попробуйте ещё раз.";
+        if (submitButton) {
+            submitButton.disabled = false;
+        }
+    }
+
+    async function postJson(path, payload, participantId) {
+        const headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json"
+        };
+        if (participantId) {
+            headers["X-Participant-Id"] = participantId;
+        }
+
+        const response = await fetch(path, {
+            method: "POST",
+            headers: headers,
+            body: JSON.stringify(payload),
+            cache: "no-store"
+        });
+
+        let data = {};
+        try {
+            data = await response.json();
+        } catch (_error) {
+            // Пустой/не-JSON ответ — обработаем ниже.
+        }
+
+        if (!response.ok) {
+            let message = data && data.detail ? data.detail : "";
+            if (Array.isArray(message)) {
+                message = message.map(item => item.msg || "").join("; ");
+            }
+            const error = new Error(
+                message || "Сервер временно недоступен. Попробуйте ещё раз."
+            );
+            error.httpStatus = response.status;
+            error.code = data && data.status ? data.status : "";
+            throw error;
+        }
+        return data;
+    }
+
+    function resolveSessionCode() {
+        const stored = storageGet(KEYS.session) || "";
+        return (station.sessionCode || station.activeSessionCode || stored || "").trim();
+    }
+
+    async function initParticipant(sessionCode) {
+        const data = await postJson("/api/participant/init", {
+            session_code: sessionCode
+        });
+        storageSet(KEYS.participant, data.participant_id);
+        storageSet(KEYS.ticket, data.ticket_code);
+        storageSet(KEYS.session, sessionCode);
+        return data.participant_id;
+    }
+
+    function isSessionError(error) {
+        return error.code === "session_not_found" || error.code === "session_not_active";
+    }
+
+    async function redeem(participantId, canRetry) {
+        try {
+            await postJson("/api/code/redeem", {
+                station_code: station.code
+            }, participantId);
+
+            setFlash("success", "Станция засчитана ✅");
+            window.location.replace("/route");
+        } catch (error) {
+            if (error.httpStatus === 401 || error.code === "participant_not_found") {
+                storageRemove(KEYS.participant);
+
+                if (canRetry) {
+                    const sessionCode = resolveSessionCode();
+                    if (sessionCode) {
+                        try {
+                            const newParticipantId = await initParticipant(sessionCode);
+                            await redeem(newParticipantId, false);
+                            return;
+                        } catch (initError) {
+                            if (isSessionError(initError)) {
+                                storageRemove(KEYS.session);
+                                showForm(initError.message);
+                                return;
+                            }
+                            showFailure(initError.message);
+                            return;
+                        }
+                    }
+                    showForm("Сессия не выбрана. Введите код мероприятия.");
+                    return;
+                }
+
+                showForm("Не удалось привязать участника. Введите код мероприятия.");
+                return;
+            }
+
+            if (error.httpStatus === 409 || error.code === "already_visited") {
+                setFlash("info", "Станция уже была засчитана");
+                window.location.replace("/route");
+                return;
+            }
+
+            showFailure(error.message);
+        }
+    }
+
+    async function beginWithSession(sessionCode) {
+        if (busy) {
+            return;
+        }
+        busy = true;
+        if (submitButton) {
+            submitButton.disabled = true;
+        }
+        showProcessing("Создаём участника и засчитываем станцию…");
+
+        try {
+            const participantId = await initParticipant(sessionCode);
+            await redeem(participantId, true);
+        } catch (error) {
+            if (isSessionError(error)) {
+                storageRemove(KEYS.session);
+                showForm(error.message);
+            } else {
+                showFailure(error.message);
+            }
+        } finally {
+            busy = false;
+        }
+    }
+
+    async function start() {
+        if (busy) {
+            return;
+        }
+
+        const savedParticipant = storageGet(KEYS.participant);
+        if (savedParticipant) {
+            showProcessing("Засчитываем станцию…");
+            busy = true;
+            try {
+                await redeem(savedParticipant, true);
+            } finally {
+                busy = false;
+            }
+            return;
+        }
+
+        const sessionCode = resolveSessionCode();
+        if (!sessionCode) {
+            showForm();
+            return;
+        }
+        await beginWithSession(sessionCode);
+    }
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (busy) {
+            return;
+        }
+
+        const sessionCode = sessionInput.value.trim().toUpperCase();
+        if (!CODE_PATTERN.test(sessionCode)) {
+            formError.textContent = "Код состоит из 6 символов без I, O, 0 и 1.";
+            sessionInput.focus();
+            return;
+        }
+        formError.textContent = "";
+        await beginWithSession(sessionCode);
+    });
+
+    retryButton.addEventListener("click", () => {
+        start();
+    });
+
+    start();
+})();
+</script>
+{% endif %}
+</body>
+</html>

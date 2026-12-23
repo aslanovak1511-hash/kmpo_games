@@ -1,0 +1,146 @@
+{% extends "admin/base.html" %}
+
+{% block admin_title %}Программы{% endblock %}
+
+{% block admin_content %}
+<div class="admin-title">
+    <div>
+        <p class="eyebrow">Админка</p>
+        <h1>Программы направлений</h1>
+        <p class="muted">Контент для страницы «Направления» (<code>/block1</code>).</p>
+    </div>
+    <button class="btn" type="button" data-program-new>Добавить программу</button>
+</div>
+
+{% if programs %}
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr><th>Направление</th><th>Код</th><th>Название</th><th>Квалификация</th><th>Стоимость</th><th>Активна</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for program in programs %}
+            <tr>
+                <td>{{ program.direction_code }}</td>
+                <td><code>{{ program.program_code }}</code></td>
+                <td>{{ program.title }}</td>
+                <td>{{ program.qualification }}</td>
+                <td>{% if program.tuition_cost is not none %}{{ program.tuition_cost | money }} ₽{% else %}—{% endif %}</td>
+                <td>{% if program.is_active %}<span class="badge badge--active">да</span>{% else %}<span class="badge badge--muted">нет</span>{% endif %}</td>
+                <td>
+                    <div class="cluster">
+                        <button class="btn btn--sm btn--ghost" type="button"
+                                data-program-edit
+                                data-id="{{ program.id }}"
+                                data-direction="{{ program.direction_code }}"
+                                data-code="{{ program.program_code }}"
+                                data-title="{{ program.title }}"
+                                data-qualification="{{ program.qualification }}"
+                                data-professions="{{ program.additional_professions or '' }}"
+                                data-after9="{{ program.after_9 | tojson | forceescape if program.after_9 else '' }}"
+                                data-after11="{{ program.after_11 | tojson | forceescape if program.after_11 else '' }}"
+                                data-cost="{{ program.tuition_cost if program.tuition_cost is not none else '' }}"
+                                data-sort="{{ program.sort_order }}"
+                                data-active="{{ 'true' if program.is_active else 'false' }}">Изменить</button>
+                        <button class="btn btn--sm btn--ghost" type="button" data-program-delete="{{ program.id }}">Удалить</button>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <h3>Программ пока нет</h3>
+    <p>Добавьте программы направлений — они появятся на публичной странице.</p>
+</div>
+{% endif %}
+
+<div class="modal" id="program-modal" hidden role="dialog" aria-modal="true" aria-labelledby="program-modal-title">
+    <div class="modal-card modal-card--wide">
+        <button class="modal-close" type="button" data-close-modal aria-label="Закрыть">×</button>
+        <p class="eyebrow">Программа</p>
+        <h2 id="program-modal-title">Новая программа</h2>
+        <form id="program-editor" novalidate>
+            <input type="hidden" id="program-id">
+            <div class="field-row">
+                <div class="field">
+                    <label for="program-direction">Направление</label>
+                    <select id="program-direction" required>
+                        {% for direction in directions %}
+                        <option value="{{ direction.code }}">{{ direction.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="program-code">Код специальности</label>
+                    <input id="program-code" type="text" maxlength="32" placeholder="38.02.01" required>
+                </div>
+            </div>
+            <div class="field">
+                <label for="program-title">Название</label>
+                <input id="program-title" type="text" maxlength="500" required>
+            </div>
+            <div class="field">
+                <label for="program-qualification">Квалификация</label>
+                <input id="program-qualification" type="text" maxlength="500" required>
+            </div>
+            <div class="field">
+                <label for="program-professions">Дополнительные профессии</label>
+                <textarea id="program-professions" maxlength="1000"></textarea>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="program-after9-duration">После 9 кл.: срок</label>
+                    <input id="program-after9-duration" type="text" placeholder="2 года 10 месяцев">
+                </div>
+                <div class="field">
+                    <label for="program-after9-budget">После 9 кл.: бюджет</label>
+                    <input id="program-after9-budget" type="number" min="0">
+                </div>
+                <div class="field">
+                    <label for="program-after9-paid">После 9 кл.: платно</label>
+                    <input id="program-after9-paid" type="number" min="0">
+                </div>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="program-after11-duration">После 11 кл.: срок</label>
+                    <input id="program-after11-duration" type="text" placeholder="1 год 10 месяцев">
+                </div>
+                <div class="field">
+                    <label for="program-after11-budget">После 11 кл.: бюджет</label>
+                    <input id="program-after11-budget" type="number" min="0">
+                </div>
+                <div class="field">
+                    <label for="program-after11-paid">После 11 кл.: платно</label>
+                    <input id="program-after11-paid" type="number" min="0">
+                </div>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="program-cost">Стоимость, ₽</label>
+                    <input id="program-cost" type="number" min="0">
+                </div>
+                <div class="field">
+                    <label for="program-sort">Порядок</label>
+                    <input id="program-sort" type="number" min="0" value="0">
+                </div>
+                <div class="field">
+                    <label for="program-active">Показывать на сайте</label>
+                    <select id="program-active">
+                        <option value="true">Да</option>
+                        <option value="false">Нет</option>
+                    </select>
+                </div>
+            </div>
+            <p class="form-error" id="program-editor-error" role="alert"></p>
+            <div class="btn-row">
+                <button class="btn" id="program-save" type="submit">Сохранить</button>
+                <button class="btn btn--ghost" type="button" data-close-modal>Отмена</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "admin/base.html" %}
+
+{% block admin_title %}Коды станций{% endblock %}
+
+{% block admin_content %}
+<div class="admin-title">
+    <div>
+        <p class="eyebrow">{% if is_admin %}Админка{% else %}Кабинет преподавателя{% endif %}</p>
+        <h1>Коды станций</h1>
+        <p class="muted">QR-код действует {{ ttl_minutes }} минут. Покажите его участникам на экране или распечатайте.</p>
+    </div>
+</div>
+
+<section class="card section">
+    <h2 style="font-size:1.2rem">Выдать новый код</h2>
+    {% if stations %}
+    <form id="station-code-form" novalidate>
+        <div class="field-row">
+            <div class="field">
+                <label for="station-select">Станция</label>
+                <select id="station-select" required>
+                    {% for station in stations %}
+                    <option value="{{ station.id }}">{{ station.id }}. {{ station.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field" style="align-self:end">
+                <button class="btn btn--primary" id="station-code-submit" type="submit">Сгенерировать QR и код</button>
+            </div>
+        </div>
+        <p class="form-error" id="station-code-error" role="alert"></p>
+    </form>
+    {% else %}
+    <p class="muted">Нет доступных станций.</p>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-head">
+        <h2 style="font-size:1.2rem">Активные коды</h2>
+        <span class="badge badge--muted" id="active-codes-count">{{ active_codes | length }}</span>
+    </div>
+
+    <div class="station-codes-grid" id="active-codes-grid">
+        {% for item in active_codes %}
+        <article class="code-card" data-code-id="{{ item.id }}" data-expires="{{ item.expires_at.isoformat() }}">
+            <img src="/api/admin/station-codes/{{ item.id }}/qr.png" alt="QR-код станции {{ item.station_name }}" width="132" height="132" loading="lazy">
+            <div class="code-card__body">
+                <span class="code-card__name">{{ item.station_id }}. {{ item.station_name }}</span>
+                <span class="code-card__code">{{ item.code }}</span>
+                <span class="code-card__timer" data-timer>осталось —</span>
+                <span class="code-card__meta">Выдал: {{ item.created_by }} · до {{ item.expires_local }}</span>
+                <div class="code-card__actions">
+                    <a class="btn btn--sm btn--ghost" href="/api/admin/station-codes/{{ item.id }}/qr.png" download="station-{{ item.code }}.png">Скачать QR</a>
+                    <button class="btn btn--sm btn--danger" type="button" data-revoke="{{ item.id }}">Отозвать</button>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    <div class="empty-state" id="codes-empty" {% if active_codes %}hidden{% endif %}>
+        <h3>Активных кодов нет</h3>
+        <p>Сгенерируйте новый код — он появится здесь с таймером.</p>
+    </div>
+</section>
+
+<p class="form-help" id="station-codes-error" role="alert"></p>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.DOD_TTL_MINUTES = {{ ttl_minutes | tojson }};
+</script>
+<script src="/static/js/admin.js" defer></script>
+{% endblock %}

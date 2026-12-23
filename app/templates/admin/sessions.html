@@ -1,0 +1,89 @@
+{% extends "admin/base.html" %}
+
+{% block admin_title %}Сессии{% endblock %}
+
+{% block admin_content %}
+<div class="admin-title">
+    <div>
+        <p class="eyebrow">Админка</p>
+        <h1>Сессии мероприятия</h1>
+        <p class="muted">Дата, время начала и окончания, код входа для участников.</p>
+    </div>
+    <button class="btn" type="button" data-session-new>Новая сессия</button>
+</div>
+
+{% if sessions %}
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr><th>Дата</th><th>Код</th><th>Начало</th><th>Окончание</th><th>Участники</th><th>5/5</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for item in sessions %}
+            <tr>
+                <td>{{ item.event_date.strftime('%d.%m.%Y') }}</td>
+                <td><code>{{ item.session_code }}</code></td>
+                <td>{{ format_local(item.starts_at) }}</td>
+                <td>{{ format_local(item.ends_at) }}</td>
+                <td>{{ item.registered }}</td>
+                <td>{{ item.all_done }}</td>
+                <td>
+                    <div class="cluster">
+                        <button class="btn btn--sm btn--ghost" type="button"
+                                data-session-edit
+                                data-id="{{ item.id }}"
+                                data-date="{{ item.event_date.isoformat() }}"
+                                data-starts="{{ format_local(item.starts_at, '%Y-%m-%dT%H:%M') }}"
+                                data-ends="{{ format_local(item.ends_at, '%Y-%m-%dT%H:%M') }}"
+                                data-code="{{ item.session_code }}">Изменить</button>
+                        <button class="btn btn--sm btn--ghost" type="button" data-session-delete="{{ item.id }}">Удалить</button>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <h3>Сессий пока нет</h3>
+    <p>Создайте первую сессию — код из 6 символов можно сгенерировать автоматически.</p>
+</div>
+{% endif %}
+
+<div class="modal" id="session-modal" hidden role="dialog" aria-modal="true" aria-labelledby="session-modal-title">
+    <div class="modal-card">
+        <button class="modal-close" type="button" data-close-modal aria-label="Закрыть">×</button>
+        <p class="eyebrow">Сессия</p>
+        <h2 id="session-modal-title">Новая сессия</h2>
+        <form id="session-editor" novalidate>
+            <input type="hidden" id="session-id">
+            <div class="field">
+                <label for="session-date">Дата мероприятия</label>
+                <input id="session-date" type="date" required>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="session-start">Начало</label>
+                    <input id="session-start" type="datetime-local" required>
+                </div>
+                <div class="field">
+                    <label for="session-end">Окончание</label>
+                    <input id="session-end" type="datetime-local" required>
+                </div>
+            </div>
+            <div class="field">
+                <label for="session-code-input">Код сессии (необязательно)</label>
+                <input id="session-code-input" type="text" maxlength="6" inputmode="text"
+                       autocapitalize="characters" spellcheck="false" placeholder="Оставьте пустым — сгенерируем">
+                <p class="form-help">6 символов: A–Z (без I, O) и 2–9. Уникальный код присваивается один раз.</p>
+            </div>
+            <p class="form-error" id="session-editor-error" role="alert"></p>
+            <div class="btn-row">
+                <button class="btn" id="session-save" type="submit">Сохранить</button>
+                <button class="btn btn--ghost" type="button" data-close-modal>Отмена</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

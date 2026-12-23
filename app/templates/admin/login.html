@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Вход в админку — {{ app_name }}{% endblock %}
+{% block page_class %}page--narrow{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width:420px; margin:40px auto 0">
+    <p class="eyebrow">Служебный вход</p>
+    <h1 style="font-size:2rem">Админка мероприятия</h1>
+    <p class="muted">Только для преподавателей и администраторов. Публичной регистрации нет.</p>
+    <form id="login-form" novalidate>
+        <div class="field">
+            <label for="login-username">Логин</label>
+            <input id="login-username" name="username" type="text" autocomplete="username" required>
+        </div>
+        <div class="field">
+            <label for="login-password">Пароль</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <p class="form-error" id="login-error" role="alert"></p>
+        <button class="btn btn--primary btn--block" id="login-submit" type="submit">Войти</button>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.DOD_LOGIN = {
+        nextUrl: {{ next_url | tojson }}
+    };
+</script>
+<script src="/static/js/admin.js" defer></script>
+{% endblock %}

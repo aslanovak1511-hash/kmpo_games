@@ -1,0 +1,102 @@
+/* ---------------------------------------------------------------------------
+   Брендинг колледжа Президентской академии.
+   Значения взяты из приложенного брендбука:
+   синий #004C79, тёмно-синий #002B5B, малиновый #C81240,
+   бежевый #C7AD79, коричнево-золотой #947A4F.
+   Шрифты: Noto Sans (основной), Oswald (заголовки/акценты), Montserrat (подписи).
+   --------------------------------------------------------------------------- */
+
+@font-face {
+    font-family: "Noto Sans";
+    src: url("/static/fonts/NotoSans-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    src: url("/static/fonts/NotoSans-Medium.ttf") format("truetype");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    src: url("/static/fonts/NotoSans-SemiBold.ttf") format("truetype");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Noto Sans";
+    src: url("/static/fonts/NotoSans-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Oswald";
+    src: url("/static/fonts/Oswald-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Oswald";
+    src: url("/static/fonts/Oswald-Medium.ttf") format("truetype");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Oswald";
+    src: url("/static/fonts/Oswald-SemiBold.ttf") format("truetype");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Montserrat";
+    src: url("/static/fonts/Montserrat-SemiBold.ttf") format("truetype");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Montserrat";
+    src: url("/static/fonts/Montserrat-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    /* Обязательные переменные из ТЗ */
+    --brand-primary: #004C79;
+    --brand-secondary: #002B5B;
+    --brand-accent: #C81240;
+    --brand-bg: #F7F4EF;
+    --brand-text: #13233F;
+    --brand-gradient: linear-gradient(135deg, #002B5B 0%, #004C79 55%, #C81240 100%);
+    --font-main: "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-mono: "Oswald", "Arial Narrow", ui-monospace, monospace;
+
+    /* Дополнительные токены */
+    --brand-gold: #C7AD79;
+    --brand-bronze: #947A4F;
+    --brand-surface: #FFFFFF;
+    --brand-muted: #5D6B80;
+    --brand-border: rgba(0, 76, 121, 0.14);
+    --brand-shadow: 0 18px 48px rgba(0, 43, 91, 0.14);
+    --brand-radius: 20px;
+    --brand-radius-sm: 12px;
+    --brand-max-width: 1120px;
+}

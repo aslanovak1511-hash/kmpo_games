@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Мой маршрут — {{ app_name }}{% endblock %}
+{% block page_class %}page--narrow{% endblock %}
+
+{% block head_extra %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<div id="route-empty" class="empty-state" hidden>
+    <h1>Маршрут ещё не начат</h1>
+    <p>Нажмите «Начать маршрут» на главной — или восстановите прогресс по коду участника.</p>
+    <div class="btn-row" style="justify-content:center">
+        <a class="btn" href="/">На главную</a>
+        <a class="btn btn--ghost" href="/?restore=1">У меня уже есть код</a>
+    </div>
+</div>
+
+<div id="route-content" hidden>
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">День открытых дверей</p>
+            <h1>Мой маршрут</h1>
+        </div>
+        <a class="btn btn--ghost btn--sm" href="/schedule">Расписание</a>
+    </div>
+
+    <section class="card route-summary section" aria-label="Прогресс">
+        <div class="progress-meta">
+            <span class="muted">Пройдено станций</span>
+            <strong><span id="progress-count">0</span> / <span id="progress-total">5</span></strong>
+        </div>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="progress">
+            <div class="progress__bar" id="progress-bar"></div>
+        </div>
+        <div class="route-actions">
+            <button class="btn" id="show-ticket" type="button">Мой код</button>
+            <button class="btn btn--accent" id="scan-qr" type="button">Сканировать QR</button>
+        </div>
+        <p class="code-hint" id="route-hint">Покажите QR преподавателю на станции — или сканируйте QR станции камерой.</p>
+    </section>
+
+    <section class="section" aria-labelledby="stations-title">
+        <div class="section-head">
+            <h2 id="stations-title">Станции</h2>
+            <span class="badge badge--muted" id="stations-badge">0 / 5</span>
+        </div>
+        <div class="station-list" id="station-list">
+            {% for station in stations %}
+            <div class="station-card" data-station-id="{{ station.id }}" data-station-kind="{{ station.kind }}">
+                <span class="station-card__num">{{ loop.index }}</span>
+                <div class="station-card__body">
+                    <strong>{{ station.name }}</strong>
+                    <span>
+                        {% if station.kind == 'qr' %}Сканируйте QR на станции{% else %}Перейдите по ссылке ниже{% endif %}
+                    </span>
+                </div>
+                <span class="station-card__state">Не пройдена</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="section" aria-labelledby="social-title">
+        <div class="section-head">
+            <h2 id="social-title">Соцсети и отзыв</h2>
+        </div>
+        <div class="link-grid">
+            <a class="link-card" id="vk-link" href="{{ vk_url }}" target="_blank" rel="noopener"
+               data-event-kind="vk_click" data-goal="vk_subscribe">
+                <span>Сообщество ВКонтакте<small>Подпишитесь — это станция 4</small></span>
+            </a>
+            <a class="link-card" id="max-link" href="{{ max_url }}" target="_blank" rel="noopener"
+               data-event-kind="max_click" data-goal="max_subscribe">
+                <span>Канал MAX<small>Подпишитесь — это станция 5</small></span>
+            </a>
+            <a class="link-card" id="review-link" href="{{ review_url }}" target="_blank" rel="noopener"
+               data-goal="review_click">
+                <span>Оставить отзыв на Яндекс.Картах<small>Нам будет приятно</small></span>
+            </a>
+        </div>
+    </section>
+
+    <section class="card card--accent all-done section" id="all-done" hidden>
+        <img class="all-done__mascot" src="/static/brand/mascot.png" alt="Маскот колледжа" width="190" height="184">
+        <p class="eyebrow">5 / 5</p>
+        <h2>Все станции пройдены!</h2>
+        <p>Покажите код на стойке в холле и заберите мерч.</p>
+        <button class="btn btn--light" id="show-ticket-done" type="button">Покажи код на стойке</button>
+    </section>
+</div>
+
+<!-- Модалка «Мой код» -->
+<div class="modal" id="ticket-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ticket-modal-title">
+    <div class="modal-card">
+        <button class="modal-close" type="button" data-close-modal aria-label="Закрыть">×</button>
+        <p class="eyebrow">Код участника</p>
+        <h2 id="ticket-modal-title">Мой код</h2>
+        <div class="ticket-code" id="ticket-code-value">······</div>
+        <p class="code-hint">Сохраните код: по нему можно восстановить маршрут на другом устройстве.</p>
+        <img class="ticket-qr" id="ticket-qr-image" alt="QR-код участника" width="290" height="290" hidden>
+        <div class="btn-row" style="justify-content:center">
+            <a class="btn" id="ticket-download" href="#" download>Сохранить PNG</a>
+            <button class="btn btn--ghost" id="ticket-copy" type="button">Скопировать код</button>
+        </div>
+        <p class="code-hint" id="ticket-note"></p>
+    </div>
+</div>
+
+<!-- Модалка сканера -->
+<div class="modal" id="scanner-modal" hidden role="dialog" aria-modal="true" aria-labelledby="scanner-title">
+    <div class="modal-card modal-card--wide">
+        <button class="modal-close" type="button" data-close-modal aria-label="Закрыть">×</button>
+        <p class="eyebrow">Сканирование</p>
+        <h2 id="scanner-title">Наведите камеру на QR станции</h2>
+        <p class="muted" id="scanner-status">Разрешите доступ к камере. Код станции действует 30 минут.</p>
+        <div class="scanner-box" id="qr-reader"></div>
+        <div class="btn-row">
+            <button class="btn btn--ghost" id="stop-scanner" type="button">Остановить</button>
+        </div>
+        <form id="manual-code-form" style="margin-top:14px" novalidate>
+            <div class="field">
+                <label for="manual-station-code">Или введите код со станции вручную</label>
+                <input id="manual-station-code" type="text" inputmode="text" autocomplete="off"
+                       autocapitalize="characters" spellcheck="false" maxlength="64"
+                       placeholder="Код из QR-кода станции">
+            </div>
+            <p class="form-error" id="manual-code-error" role="alert"></p>
+            <button class="btn" type="submit">Засчитать станцию</button>
+        </form>
+        <p class="code-hint">Не получается отсканировать? Откройте ссылку из QR станции вручную.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.DOD_ROUTE = {
+        total: {{ total_stations | tojson }},
+        stations: [
+            {% for station in stations %}
+            {id: {{ station.id | tojson }}, name: {{ station.name | tojson }}, kind: {{ station.kind | tojson }}}{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ]
+    };
+</script>
+<script src="/static/js/route.js" defer></script>
+{% endblock %}

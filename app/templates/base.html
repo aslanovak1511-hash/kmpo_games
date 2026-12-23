@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#002B5B">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="День открытых дверей колледжа Президентской академии: маршрут по станциям, программа и расписание.">
+    <title>{% block title %}{{ app_name }}{% endblock %}</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/static/brand/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="День открытых дверей">
+    <link rel="stylesheet" href="/static/css/brand.css">
+    <link rel="stylesheet" href="/static/css/app.css">
+    {% if metrika_id %}
+    <!-- Яндекс.Метрика: YANDEX_METRIKA_ID={{ metrika_id }} -->
+    <script type="text/javascript">
+        (function (m, e, t, r, i, k, a) {
+            m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
+            m[i].l = 1 * new Date();
+            for (var j = 0; j < document.scripts.length; j++) {
+                if (document.scripts[j].src === r) { return; }
+            }
+            k = e.createElement(t); a = e.getElementsByTagName(t)[0];
+            k.async = 1; k.src = r; a.parentNode.insertBefore(k, a);
+        })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+        ym({{ metrika_id }}, "init", {
+            clickmap: true,
+            trackLinks: true,
+            accurateTrackBounce: true,
+            webvisor: false
+        });
+        window.DOD_METRIKA_ID = {{ metrika_id }};
+    </script>
+    <noscript>
+        <div><img src="https://mc.yandex.ru/watch/{{ metrika_id }}" style="position:absolute; left:-9999px;" alt=""></div>
+    </noscript>
+    {% endif %}
+    {% block head_extra %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}" data-page="{{ request.url.path }}">
+    <a class="skip-link" href="#main-content">Перейти к содержимому</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand-link" href="/" aria-label="На главную">
+                <img class="brand-logo" src="/static/brand/logo.png" alt="Президентская академия | Колледж" width="218" height="20">
+            </a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/" class="{% if request.url.path == '/' %}is-active{% endif %}" {% if request.url.path == '/' %}aria-current="page"{% endif %}>Главная</a>
+                <a href="/block1" class="{% if request.url.path == '/block1' %}is-active{% endif %}" {% if request.url.path == '/block1' %}aria-current="page"{% endif %}>Направления</a>
+                <a href="/schedule" class="{% if request.url.path == '/schedule' %}is-active{% endif %}" {% if request.url.path == '/schedule' %}aria-current="page"{% endif %}>Расписание</a>
+                <a href="/route" class="{% if request.url.path == '/route' %}is-active{% endif %}" {% if request.url.path == '/route' %}aria-current="page"{% endif %}>Маршрут</a>
+            </nav>
+            {% if current_user %}
+            <div class="header-user">
+                <a href="{{ '/admin' if current_user.is_admin else '/admin/station-codes' }}">Админка</a>
+                <button type="button" class="link-button" data-logout>Выйти</button>
+            </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <main id="main-content" class="page {% block page_class %}{% endblock %}">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <p>Колледж Президентской академии · День открытых дверей</p>
+        <p><a href="/schedule">Расписание</a> · <a href="/block1">Направления</a> · <a href="/route">Маршрут</a></p>
+    </footer>
+
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="/static/js/vendor/htmx.min.js" defer></script>
+    <script src="https://unpkg.com/alpinejs@3.14.9/dist/cdn.min.js" defer></script>
+    <script src="/static/js/app.js" defer></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

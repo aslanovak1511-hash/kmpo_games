@@ -1,0 +1,45 @@
+name: college-open-day
+
+services:
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-college_open_day}
+      POSTGRES_USER: ${POSTGRES_USER:-college_open_day}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_this_db_password}
+      TZ: ${TIMEZONE:-Europe/Moscow}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Внутри compose всегда подключаемся к сервису db, независимо от DATABASE_URL в .env.
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-college_open_day}:${POSTGRES_PASSWORD:-change_this_db_password}@db:5432/${POSTGRES_DB:-college_open_day}
+      SCHEDULE_UPLOAD_DIR: /data/schedule
+      TZ: ${TIMEZONE:-Europe/Moscow}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - schedule_data:/data/schedule
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers"
+
+volumes:
+  postgres_data:
+  schedule_data:

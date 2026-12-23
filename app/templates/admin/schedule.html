@@ -1,0 +1,66 @@
+{% extends "admin/base.html" %}
+
+{% block admin_title %}Расписание{% endblock %}
+
+{% block admin_content %}
+<div class="admin-title">
+    <div>
+        <p class="eyebrow">Админка</p>
+        <h1>Расписание мероприятия</h1>
+        <p class="muted">Одна активная картинка на сайте. Новая загрузка автоматически деактивирует старую.</p>
+    </div>
+    <a class="btn btn--sm btn--ghost" href="/schedule" target="_blank" rel="noopener">Открыть публичную страницу</a>
+</div>
+
+<section class="card section">
+    <h2 style="font-size:1.2rem">Загрузить новую картинку</h2>
+    <form id="schedule-upload-form" enctype="multipart/form-data" novalidate>
+        <div class="upload-drop">
+            <label for="schedule-file">PNG, JPG или WEBP до {{ max_size_mb }} МБ</label>
+            <input id="schedule-file" name="file" type="file" accept="image/png,image/jpeg,image/webp" required>
+            <p class="form-help" id="schedule-file-name" style="margin:0">Файл не выбран.</p>
+            <button class="btn" id="schedule-upload-submit" type="submit">Загрузить и сделать активной</button>
+        </div>
+        <p class="form-error" id="schedule-upload-error" role="alert"></p>
+    </form>
+</section>
+
+<section class="section">
+    <div class="section-head">
+        <h2 style="font-size:1.2rem">Картинки расписания</h2>
+    </div>
+
+    {% if images %}
+    <div class="stack">
+        {% for image in images %}
+        <article class="card">
+            <div class="cluster" style="margin-bottom:12px">
+                <strong>{{ image.original_name }}</strong>
+                {% if image.is_active %}
+                <span class="badge badge--active">Активная</span>
+                {% else %}
+                <span class="badge badge--muted">Неактивная</span>
+                {% endif %}
+                <span class="spacer"></span>
+                <span class="muted" style="font-size:.78rem">Загрузил: {{ image.uploaded_by }} · {{ image.uploaded_at_local }}</span>
+            </div>
+            <img class="schedule-admin-thumb" src="{{ image.image_url }}" alt="Расписание: {{ image.original_name }}" loading="lazy">
+            <div class="btn-row" style="margin-top:12px">
+                <a class="btn btn--sm btn--ghost" href="{{ image.image_url }}" target="_blank" rel="noopener">Открыть</a>
+                {% if not image.is_active %}
+                <button class="btn btn--sm btn--danger" type="button" data-schedule-delete="{{ image.id }}">Удалить</button>
+                {% else %}
+                <span class="form-help" style="margin:0">Активную картинку удалить нельзя — сначала загрузите новую.</span>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>Картинок пока нет</h3>
+        <p>Загрузите расписание — она появится на публичной странице /schedule.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
